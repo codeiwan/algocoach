@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 
 from app.agents.graph import create_analysis_graph
 from app.api.analysis import router as analysis_router
@@ -19,7 +19,6 @@ from app.api.session_feedback import (
 from app.api.submission import router as submission_router
 from app.core.config import Settings
 from app.llm.factory import create_llm_provider
-from app.llm.provider import LLMProvider
 from app.services.hint_sessions import HintSessionStore
 from app.services.session_completions import (
     SessionCompletionStore,
@@ -108,20 +107,3 @@ async def health_check() -> dict[str, str]:
 # --------------------------------------------------
 # Legacy development endpoint
 # --------------------------------------------------
-
-@app.get("/api/v1/dev/mock")
-async def mock_provider_check(
-    request: Request,
-) -> dict[str, str]:
-    """Legacy development endpoint for text generation testing."""
-
-    provider: LLMProvider = request.app.state.llm_provider
-
-    response = await provider.generate(
-        "AlgoCoach connection test"
-    )
-
-    return {
-        "provider": "mock",
-        "response": response,
-    }
