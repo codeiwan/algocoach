@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 
 from app.agents.graph import create_analysis_graph
 from app.api.analysis import router as analysis_router
@@ -114,6 +114,12 @@ async def mock_provider_check(
     request: Request,
 ) -> dict[str, str]:
     """Legacy development endpoint for text generation testing."""
+
+    # 운영 환경에서 허용된 주체만 접근 가능하도록 검증
+    allowed_hosts = {"localhost", "127.0.0.1", "dev.algo.coach"}
+    client_host = request.client.host
+    if client_host not in allowed_hosts:
+        raise HTTPException(status_code=403, detail="Access forbidden: unauthorized host")
 
     provider: LLMProvider = request.app.state.llm_provider
 
